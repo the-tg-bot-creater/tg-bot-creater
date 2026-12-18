@@ -1,11 +1,87 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Тест</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кнопка</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #121212;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    button {
+      padding: 18px 36px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    /* Активное состояние кнопки после клика */
+    button.active {
+      background-color: #10b981;
+      border-radius: 50px;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.5);
+    }
+  </style>
 </head>
 <body>
-    <h1>Привет, дорогой!</h1>
-    <p>Сайт работает.</p>
+
+  <button id="btn">Нажми меня</button>
+
+  <script>
+    // 👇 ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ CLOUDFLARE WORKER
+    const WORKER_URL = 'https://the-tg-bot-creater.projects-acc5258.workers.dev';
+
+    const btn = document.getElementById('btn');
+    let isActive = false;
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; // Блокируем от двойных кликов на время запроса
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active: !isActive })
+        });
+
+        if (response.ok) {
+          isActive = !isActive;
+          btn.classList.toggle('active', isActive);
+          btn.textContent = isActive ? 'Готово! ✓' : 'Нажми меня';
+        } else {
+          btn.textContent = 'Ошибка сервера';
+        }
+      } catch (err) {
+        console.error(err);
+        btn.textContent = 'Ошибка сети';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+
 </body>
 </html>
